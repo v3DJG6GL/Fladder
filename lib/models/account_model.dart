@@ -1,17 +1,20 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first, invalid_annotation_target
 
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
+import 'package:local_auth/local_auth.dart';
 
 import 'package:fladder/jellyfin/jellyfin_open_api.swagger.dart';
 import 'package:fladder/models/credentials_model.dart';
 import 'package:fladder/models/library_filters_model.dart';
 import 'package:fladder/models/seerr_credentials_model.dart';
-import 'package:fladder/util/adaptive_layout/adaptive_layout.dart';
+import 'package:fladder/models/settings/home_settings_model.dart';
 import 'package:fladder/util/localization_helper.dart';
 
 part 'account_model.freezed.dart';
@@ -38,6 +41,7 @@ abstract class AccountModel with _$AccountModel {
     @Default(false) bool updateNotificationsEnabled,
     @Default(false) bool seerrRequestsEnabled,
     @Default(false) bool includeHiddenViews,
+    bool? incognitoMode,
 
     //Server values not stored in the database
     @JsonKey(includeFromJson: false, includeToJson: false) UserPolicy? policy,
@@ -80,21 +84,150 @@ class CredentialsConverter implements JsonConverter<CredentialsModel, Object?> {
   }
 }
 
+class LibraryFiltersConverter implements JsonConverter<List<LibraryFiltersModel>, Object?> {
+  const LibraryFiltersConverter();
+
+  @override
+  List<LibraryFiltersModel> fromJson(Object? json) {
+    final decoded = json is String ? jsonDecode(json) : json;
+    if (decoded is! List) return [];
+
+    return decoded.whereType<Map<String, dynamic>>().map(LibraryFiltersModel.fromJson).toList();
+  }
+
+  @override
+  Object toJson(List<LibraryFiltersModel> filters) => filters.map((filter) => filter.toJson()).toList();
+}
+
+class FilterSortOrderConverter implements JsonConverter<Map<FilterSortKey, List<String>>, Object?> {
+  const FilterSortOrderConverter();
+
+  @override
+  Map<FilterSortKey, List<String>> fromJson(Object? json) {
+    final decoded = json is String ? jsonDecode(json) : json;
+
+    if (decoded is! Map) return {};
+
+    final result = <FilterSortKey, List<String>>{};
+
+    for (final entry in decoded.entries) {
+      final enumKey = FilterSortKey.values.byNameOrNull(entry.key.toString());
+      if (enumKey == null) continue;
+
+      final rawList = entry.value;
+      if (rawList is List) {
+        result[enumKey] = rawList.whereType<String>().toList();
+      }
+    }
+
+    return result;
+  }
+
+  @override
+  Object toJson(Map<FilterSortKey, List<String>> value) {
+    return jsonEncode(
+      value.map(
+        (key, value) => MapEntry(key.name, value),
+      ),
+    );
+  }
+}
+
+extension EnumByNameOrNull<T extends Enum> on Iterable<T> {
+  T? byNameOrNull(String name) {
+    for (final value in this) {
+      if (value.name == name) return value;
+    }
+    return null;
+  }
+}
+
+class DashboardSortingConverter implements JsonConverter<Map<DashboardSorting, bool>, Object?> {
+  const DashboardSortingConverter();
+
+  @override
+  Map<DashboardSorting, bool> fromJson(Object? json) {
+    final decoded = json is String ? jsonDecode(json) : json;
+
+    if (decoded is! Map) return {};
+
+    final result = <DashboardSorting, bool>{};
+
+    for (final entry in decoded.entries) {
+      final enumValue = DashboardSorting.values.byNameOrNull(entry.key.toString());
+      if (enumValue != null) {
+        result[enumValue] = entry.value == true;
+      }
+    }
+
+    return result;
+  }
+
+  @override
+  Object toJson(Map<DashboardSorting, bool> value) {
+    return jsonEncode(
+      value.map(
+        (key, value) => MapEntry(key.name, value),
+      ),
+    );
+  }
+}
+
+extension DashboardSortingByNameOrNull on Iterable<DashboardSorting> {
+  DashboardSorting? byNameOrNull(String name) {
+    for (final value in this) {
+      if (value.name == name) return value;
+    }
+    return null;
+  }
+}
+
 @Freezed(copyWith: true)
 abstract class UserSettings with _$UserSettings {
+  const UserSettings._();
+
   factory UserSettings({
     @Default(Duration(seconds: 30)) Duration skipForwardDuration,
     @Default(Duration(seconds: 10)) Duration skipBackDuration,
+    @LibraryFiltersConverter() @Default([]) List<LibraryFiltersModel> libraryFilters,
+    @FilterSortOrderConverter() @Default({}) Map<FilterSortKey, List<String>> filterSortOrder,
+    @DashboardSortingConverter() @Default({}) Map<DashboardSorting, bool> pDashboardSorting,
   }) = _UserSettings;
 
+  Map<DashboardSorting, bool> get dashboardSorting {
+    return {
+      ...pDashboardSorting,
+      for (final sorting in DashboardSorting.values)
+        if (!pDashboardSorting.containsKey(sorting)) sorting: true,
+    };
+  }
+
   factory UserSettings.fromJson(Map<String, dynamic> json) => _$UserSettingsFromJson(json);
+
+  List<LibraryFiltersModel> getFilterSortOrder(FilterSortKey key) {
+    final keyFilters = libraryFilters.where((filter) => filter.sortKeys[key] ?? false).toList();
+
+    final order = filterSortOrder[key] ?? [];
+    if (order.isEmpty) return keyFilters;
+
+    final orderMap = {for (int i = 0; i < order.length; i++) order[i]: i};
+
+    keyFilters.sort((a, b) {
+      final indexA = orderMap[a.id] ?? double.maxFinite.toInt();
+      final indexB = orderMap[b.id] ?? double.maxFinite.toInt();
+      return indexA.compareTo(indexB);
+    });
+
+    return keyFilters;
+  }
 }
 
 enum Authentication {
   autoLogin(0),
   biometrics(1),
   passcode(2),
-  none(3);
+  none(3),
+  pattern(4);
 
   const Authentication(this.value);
   final int value;
@@ -105,18 +238,22 @@ enum Authentication {
         Authentication.autoLogin => false,
         Authentication.biometrics => true,
         Authentication.passcode => true,
+        Authentication.pattern => true,
         Authentication.none => false,
       };
 
-  bool available(BuildContext context) {
-    switch (this) {
-      case Authentication.none:
-      case Authentication.autoLogin:
-      case Authentication.passcode:
-        return true;
-      case Authentication.biometrics:
-        return !AdaptiveLayout.of(context).isDesktop;
-    }
+  static Future<Set<Authentication>> available() async {
+    final localAuthentication = LocalAuthentication();
+    final canCheckBiometrics = await localAuthentication.canCheckBiometrics;
+    final getAvailableBiometrics = await localAuthentication.getAvailableBiometrics();
+    final bool hasBiometrics = canCheckBiometrics || getAvailableBiometrics.isNotEmpty;
+    return {
+      Authentication.autoLogin,
+      if (hasBiometrics) Authentication.biometrics,
+      Authentication.passcode,
+      Authentication.pattern,
+      Authentication.none,
+    };
   }
 
   String name(BuildContext context) {
@@ -129,6 +266,8 @@ enum Authentication {
         return context.localized.appLockBiometrics;
       case Authentication.passcode:
         return context.localized.appLockPasscode;
+      case Authentication.pattern:
+        return context.localized.appLockPattern;
     }
   }
 
@@ -142,6 +281,8 @@ enum Authentication {
         return IconsaxPlusLinear.finger_scan;
       case Authentication.passcode:
         return IconsaxPlusLinear.password_check;
+      case Authentication.pattern:
+        return IconsaxPlusLinear.grid_lock;
     }
   }
 

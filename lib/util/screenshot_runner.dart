@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 
 import 'package:fladder/util/adaptive_layout/adaptive_layout.dart';
@@ -151,6 +151,7 @@ class _ScreenshotRunnerState extends State<ScreenshotRunner> {
                                   controller: {},
                                   sideBarWidth: 0,
                                   topBarHeight: 0,
+                                  statusBarHeight: 0,
                                 )
                               : AdaptiveLayout.of(context),
                           child: widget.child,

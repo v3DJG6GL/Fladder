@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:fladder/models/items/media_streams_model.dart';
 import 'package:fladder/models/playback/playback_model.dart';
@@ -10,20 +10,15 @@ import 'package:fladder/models/settings/video_player_settings.dart';
 import 'package:fladder/wrappers/players/player_states.dart';
 
 const libassFallbackFont = "assets/mp-font.ttf";
+const libassFallbackFontName = "Droid Sans Fallback";
 
 abstract class BasePlayer {
   Stream<PlayerState> get stateStream;
   PlayerState lastState = PlayerState();
 
-  Future<void> init(VideoPlayerSettingsModel settings);
-  Widget? videoWidget(
-    Key key,
-    BoxFit fit,
-  );
-  Widget? subtitles(
-    bool showOverlay, {
-    GlobalKey? controlsKey,
-  });
+  Future<void> init(VideoPlayerSettingsModel settings, {bool lowResourceMode = false});
+  Widget? videoWidget(Key key, BoxFit fit);
+  Widget? subtitles(bool showOverlay, {GlobalKey? controlsKey});
   Future<void> dispose();
   Future<void> open(BuildContext context);
   Future<void> loadVideo(String url, bool play, {Duration startPosition = Duration.zero});
@@ -35,9 +30,17 @@ abstract class BasePlayer {
   Future<void> stop();
   Future<void> playOrPause();
   Future<void> loop(bool loop);
+  Future<void> skipToNext() async {}
+  Future<void> skipToPrevious() async {}
+  Future<void> addToPlaylist(String url) async {}
+  Future<void> removeFromPlaylist(int index) async {}
+  Future<void> playerNext() async {}
+  Future<void> playerPrevious() async {}
+  Stream<int> get playlistIndexStream => const Stream<int>.empty();
   Future<Uint8List?> takeScreenshot();
   Future<int> setSubtitleTrack(SubStreamModel? model, PlaybackModel playbackModel);
   Future<int> setAudioTrack(AudioStreamModel? model, PlaybackModel playbackModel);
+  Future<void> shiftSubtitleOffset(Duration offset) async {}
   void applySubtitleSettings(SubtitleSettingsModel settings) {}
 
   Uri? isValidUrl(String input) {

@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 
 import 'package:fladder/models/item_base_model.dart';
@@ -10,6 +11,7 @@ import 'package:fladder/screens/shared/adaptive_dialog.dart';
 import 'package:fladder/screens/shared/animated_fade_size.dart';
 import 'package:fladder/screens/shared/fladder_notification_overlay.dart';
 import 'package:fladder/screens/shared/focused_outlined_text_field.dart';
+import 'package:fladder/util/custom_cache_manager.dart';
 import 'package:fladder/util/list_padding.dart';
 import 'package:fladder/util/localization_helper.dart';
 
@@ -41,7 +43,7 @@ enum IdentifyScreenTab {
 }
 
 class _IdentifyScreenState extends ConsumerState<IdentifyScreen> {
-  AutoDisposeStateNotifierProvider<IdentifyNotifier, IdentifyModel> get provider => identifyProvider(widget.item.id);
+  StateNotifierProvider<IdentifyNotifier, IdentifyModel> get provider => identifyProvider(widget.item.id);
 
   late final TextEditingController _nameController;
   late final TextEditingController _yearController;
@@ -250,6 +252,7 @@ class _IdentifyScreenState extends ConsumerState<IdentifyScreen> {
                             child: Card(
                               child: CachedNetworkImage(
                                 imageUrl: result.imageUrl ?? "",
+                                cacheManager: CustomCacheManager.instance,
                                 errorWidget: (context, url, error) => SizedBox(
                                   height: 75,
                                   child: Card(

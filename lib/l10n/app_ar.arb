@@ -613,7 +613,7 @@
     "videoScalingContain": "احتواء",
     "videoScalingCover": "تغطية",
     "unableToPlayMedia": "حدث خطأ في العثور على نوع وسائط متوافق",
-    "defaultFilterForLibrary": "اعدادات الفلتر الافتراضي للمكتبة",
+    "defaultFilterForLibrary": "إعداد الفلتر الافتراضي للمكتبة",
     "updateFilterForLibrary": "تحديث الفلتر",
     "libraryFiltersLimitReached": "تم الوصول إلى حد الفلاتر (10) قم بإزالة بعض الفلتره",
     "libraryFiltersRemoveAll": "إزالة جميع الفلاتر",
@@ -627,7 +627,7 @@
     "schemeSettingsVibrant": "نابض بالحياة",
     "schemeSettingsRainbow": "قوس قزح",
     "clientSettingsRequireWifiDesc": "التنزيل فقط عند الاتصال بشبكة Wi-Fi",
-    "libraryShuffleAndPlayItems": "تشغيل العناصر عشوائياً",
+    "libraryShuffleAndPlayItems": "تشغيل العناصر عشوائياً والبدء في التشغيل",
     "clientSettingsRequireWifiTitle": "يتطلب اتصال Wi-Fi",
     "unknown": "مجهول",
     "libraryFiltersRemoveAllConfirm": "سيؤدي ذلك إلى حذف جميع الفلاتر المحفوظة لكل مكتبة",
@@ -662,7 +662,7 @@
     },
     "mdkExperimental": "MDK لا يزال في مرحلة تجريبية",
     "noVideoPlayerOptions": "الواجهة الخلفية المختارة ليس لديها خيارات",
-    "playerSettingsBackendTitle": "الواجهة الخلفية لمُشغِّل الفيديو",
+    "playerSettingsBackendTitle": "الواجهة الخلفية لمُشغِّل الوسائط",
     "skipButtonLabel": "تخطي {segment}",
     "@skipButtonLabel": {
         "placeholders": {
@@ -1078,9 +1078,9 @@
     "screensaverBlack": "أسود",
     "playerSettingsScreensaverTitle": "شاشة التوقف",
     "playerSettingsScreensaverDesc": "اختر شاشة التوقف التي ستظهر بعد فترة من عدم النشاط في المشغّل",
-    "settingsLocalUrlTitle": "عنوان الخادم المحلي",
-    "settingsLocalUrlSetTitle": "إعداد عنوان URL المحلي",
-    "settingsLocalUrlSetDesc": "حدد عنوان الخادم المحلي. سيستخدم Fladder هذا الرابط تلقائياً عند اتصال الجهاز بنفس الشبكة.",
+    "settingsLocalUrlTitle": "رابط Jellyfin المحلي",
+    "settingsLocalUrlSetTitle": "إعداد رابط Jellyfin المحلي",
+    "settingsLocalUrlSetDesc": "حدّد عنوان Jellyfin المحلي. سيستخدم Fladder هذا الرابط تلقائيًا عندما يكون جهازك على نفس الشبكة.",
     "takeScreenshot": "التقط لقطة شاشة",
     "takeScreenshotClean": "التقط لقطة شاشة (بدون ترجمات)",
     "screenshots": "لقطات الشاشة",
@@ -1862,7 +1862,7 @@
     "passwordNotRequired": "غير مطلوب، اتركه فارغاً لعدم تضمين كلمة المرور في الرابط",
     "authLinkButtonToolTip": "فتح نافذة رابط المصادقة",
     "connectWithAuthLink": "الاتصال باستخدام رابط المصادقة",
-    "pasteFladderAuthLink": "لصق رابط مصادقة Fladder fladder://login?authLink=...",
+    "pasteFladderAuthLink": "الصق رابط مصادقة Fladder: fladder://login?authLink=...",
     "connect": "اتصال",
     "authLinkDesc": "اطلب من مدير الخادم تزويدك برابط المصادقة. يحتوي الرابط على معلومات المصادقة، لذا تأكد من الحفاظ على أمانه.",
     "deletedItem": "تم حذف {itemName}",
@@ -1949,5 +1949,280 @@
         }
     },
     "seerrMovies": "استكشاف الأفلام",
-    "seerrSeries": "استكشاف المسلسلات"
+    "seerrSeries": "استكشاف المسلسلات",
+    "stepForward": "التقدم خطوة",
+    "stepBack": "الرجوع خطوة",
+    "seekForwardInstant": "تقديم فوري",
+    "seekBackInstant": "رجوع فوري",
+    "addToQueue": "أضف إلى قائمة الانتظار",
+    "instantMix": "مزج فوري",
+    "addedToQueue": "{count, plural, one{تمت إضافة {count} مقطع إلى قائمة الانتظار} other{تمت إضافة {count} مقاطع إلى قائمة الانتظار}}",
+    "@addedToQueue": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "audioPlayerPlaybackOptionsTitle": "خيارات التشغيل",
+    "audioPlayerRepeatAll": "تكرار الكل",
+    "audioPlayerRepeatOff": "إيقاف التكرار",
+    "audioPlayerRepeatOne": "تكرار واحد",
+    "audioPlayerShuffle": "تشغيل عشوائي",
+    "showArtist": "عرض الفنان",
+    "track": "{count, plural, one{مقطع} other{مقاطع}}",
+    "@track": {
+        "description": "track",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "example": "1"
+            }
+        }
+    },
+    "dashboardRecentlyAddedItems": "{name} المضافة حديثاً",
+    "@dashboardRecentlyAddedItems": {
+        "description": "Recently added items on home screen",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "mediaTypeArtists": "{count, plural, one{فنان} other{فنانون}}",
+    "@mediaTypeArtists": {
+        "description": "Artist (plural)",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "example": "1"
+            }
+        }
+    },
+    "playMusic": "تشغيل الموسيقى",
+    "settingsPlayerPlayPauseFadeTitle": "تدرج الصوت عند التشغيل/الإيقاف",
+    "settingsPlayerPlayPauseFadeDesc": "تدرج مستوى الصوت عند التشغيل أو الإيقاف",
+    "syncPlaylistDeleteTitle": "حذف قائمة التشغيل المتزامنة",
+    "syncPlaylistDeleteContent": "هل تريد أيضاً إزالة المقاطع المتزامنة من هذه القائمة؟",
+    "syncPlaylistKeepTracks": "الاحتفاظ بالمقاطع",
+    "syncPlaylistRemoveTracks": "إزالة المقاطع",
+    "removedFromPlaylist": "تمت الإزالة من قائمة التشغيل {playlistName}",
+    "@removedFromPlaylist": {
+        "placeholders": {
+            "playlistName": {
+                "type": "String"
+            }
+        }
+    },
+    "playerSettingsReplayGainTitle": "إعادة ضبط مستوى الصوت (ReplayGain)",
+    "playerSettingsReplayGainDesc": "موازنة مستوى صوت الموسيقى باستخدام وسوم ReplayGain.",
+    "playerSettingsReplayGainLevelTitle": "مستوى ReplayGain",
+    "playerSettingsReplayGainLevelDesc": "تحديد مستوى الصوت المستهدف لتطبيع ReplayGain. المعيار الشائع هو ‎-14 dB، لكن يمكنك تعديله حسب تفضيلك.",
+    "settingsPlayerCrossfadeTitle": "تدرج بين المقاطع (Crossfade)",
+    "settingsPlayerCrossfadeDesc": "تدرج بين المقاطع غير المتتالية في نفس الألبوم",
+    "settingsPlayerCrossfadeDurationTitle": "مدة التدرج",
+    "settingsPlayerCrossfadeDurationDesc": "مدة التدرج بين المقاطع",
+    "recentlyPlayed": "شُغّل مؤخراً",
+    "recentlyFavorited": "أُضيف للمفضلة مؤخراً",
+    "mostPlayed": "الأكثر تشغيلاً",
+    "nowPlaying": "يُشغّل الآن",
+    "upNext": "يعرض تالياً",
+    "queue": "قائمة الانتظار",
+    "queueIsEmpty": "قائمة الانتظار فارغة",
+    "queueItemCount": "{count} عناصر",
+    "@queueItemCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "removeFromQueue": "إزالة من قائمة الانتظار",
+    "musicDashboard": "لوحة الموسيقى",
+    "quiet": "منخفض",
+    "loud": "مرتفع",
+    "pictureInPictureTitle": "صورة داخل صورة",
+    "@pictureInPictureTitle": {
+        "description": "Tooltip on the in-player PiP button"
+    },
+    "pictureInPictureAutoTitle": "صورة داخل صورة تلقائياً",
+    "@pictureInPictureAutoTitle": {
+        "description": "Title of the auto-enter Picture-in-Picture setting toggle"
+    },
+    "pictureInPictureSubtitle": "الدخول تلقائياً في وضع \"صورة داخل صورة\" عند مغادرة المشغّل. زر PiP في عناصر التحكم يعمل دائماً بغض النظر عن هذا الإعداد.",
+    "@pictureInPictureSubtitle": {
+        "description": "Subtitle of the auto-enter Picture-in-Picture setting toggle"
+    },
+    "pictureInPictureNotSupported": "وضع \"صورة داخل صورة\" غير متاح على هذا الجهاز",
+    "@pictureInPictureNotSupported": {
+        "description": "Snackbar shown when the user taps the PiP button and the OS reports it unsupported"
+    },
+    "quitMultipleWindowsDesc": "لديك {count} نوافذ مفتوحة. إغلاق Fladder سيغلقها جميعاً. هل تريد المتابعة؟",
+    "@quitMultipleWindowsDesc": {
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "example": "2"
+            }
+        }
+    },
+    "closeWindow": "إغلاق النافذة",
+    "openJellyfinQuickConnect": "فتح Jellyfin QuickConnect",
+    "toggleSubtitles": "تبديل الترجمة",
+    "share": "مشاركة",
+    "authenticateWithBiometrics": "استخدم البيانات الحيوية لمصادقة {user}",
+    "@authenticateWithBiometrics": {
+        "description": "Prompt shown to the user when biometric authentication is requested",
+        "placeholders": {
+            "user": {
+                "type": "String",
+                "example": "Jane"
+            }
+        }
+    },
+    "setAs": "تعيين كـ",
+    "posterColorsTitle": "الألوان المُولَّدة للملصقات",
+    "posterColorsDesc": "استخدام الألوان المُولَّدة للملصقات بدلاً من اللون الافتراضي",
+    "selectRandom": "اختيار عشوائي",
+    "stopSelection": "إيقاف تحديد {count}",
+    "@stopSelection": {
+        "description": "stopSelection",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "playItems": "تشغيل العناصر",
+    "shuffleItems": "تشغيل العناصر عشوائياً",
+    "disc": "القرص {number}",
+    "@disc": {
+        "description": "disc",
+        "placeholders": {
+            "number": {
+                "type": "int"
+            }
+        }
+    },
+    "mediaTypeCollection": "{count, plural, one{مجموعة} other{مجموعات}}",
+    "@mediaTypeCollection": {
+        "description": "Collection (plural)",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "example": "1"
+            }
+        }
+    },
+    "incognitoMode": "وضع التخفي",
+    "incognitoModeDesc": "وضع التخفي يمنع إرسال حالة التشغيل إلى الخادم",
+    "incognito": "التخفي",
+    "incognitoModeGlobal": "وضع التخفي (التطبيق)",
+    "incognitoModeLocal": "وضع التخفي (الملف الشخصي)",
+    "showInSideBar": "إظهار في الشريط الجانبي",
+    "hideInSideBar": "إخفاء من الشريط الجانبي",
+    "showInSideBarDesc": "إظهار هذا الفلتر في الشريط الجانبي للوصول السريع",
+    "applyFilter": "تطبيق الفلتر",
+    "playerSettingsAmbientBlurTitle": "تفعيل التمويه المحيطي",
+    "playerSettingsAmbientBlurDesc": "تفعيل التمويه المحيطي في المشغّل. سيؤدي ذلك إلى تمويه الخلفية خلف المشغّل لتقليل التشتت.",
+    "playerSettingsAmbientBlurDescWarning": "قد يتسبب التمويه المحيطي في مشاكل بالأداء على الأجهزة ذات الإمكانيات المحدودة.",
+    "mediaTypeMusicVideo": "{count, plural, one{فيديو موسيقي} other{فيديوهات موسيقية}}",
+    "@mediaTypeMusicVideo": {
+        "description": "Music Video (plural)",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "example": "1"
+            }
+        }
+    },
+    "openSelected": "فتح العناصر المحددة",
+    "discography": "الأعمال الكاملة",
+    "youLiked": "أعجبتك",
+    "instantMixBy": "مزج فوري لـ {artist}",
+    "@instantMixBy": {
+        "description": "Instant Mix of artist",
+        "placeholders": {
+            "artist": {
+                "type": "String"
+            }
+        }
+    },
+    "latestTracksBy": "أحدث المقاطع لـ {artist}",
+    "@latestTracksBy": {
+        "description": "Latest tracks by artist",
+        "placeholders": {
+            "artist": {
+                "type": "String"
+            }
+        }
+    },
+    "favoritesOf": "مفضلات {artist}",
+    "@favoritesOf": {
+        "description": "Favorites of artist",
+        "placeholders": {
+            "artist": {
+                "type": "String"
+            }
+        }
+    },
+    "leanBackModeTitle": "وضع الاسترخاء",
+    "leanBackModeDesc": "تفعيل وضع الاسترخاء على أجهزة أندرويد، حتى إذا أبلغ الجهاز بعدم دعمه.",
+    "leanBackModeInfo": "وضع الاسترخاء مُفعّل افتراضياً على أجهزة AndroidTV. تفعيل هذا الخيار على أجهزة أخرى قد يسبب سلوكاً غير متوقع.",
+    "lyrics": "كلمات الأغنية",
+    "returnToSyncedLyrics": "العودة إلى الكلمات المتزامنة",
+    "noSyncedLyrics": "لا توجد كلمات متزامنة متاحة",
+    "localNetworkPermissionRequest": "السماح بالوصول إلى الشبكة المحلية لاكتشاف الخوادم.",
+    "requestPermission": "طلب الإذن",
+    "localNetworkPermissionDenied": "الوصول إلى الشبكة المحلية مطلوب. قم بتمكين إذن الأجهزة القريبة من إعدادات النظام.",
+    "openSettings": "فتح الإعدادات",
+    "sideBar": "الشريط الجانبي",
+    "musicSideBar": "الشريط الجانبي للموسيقى",
+    "showOnDashboard": "إظهار في لوحة التحكم",
+    "libraryFilters": "فلاتر المكتبة",
+    "editYourLibraryFilters": "تعديل فلاتر المكتبة الخاصة بك",
+    "libraryFiltersTitle": "فلاتر المكتبة",
+    "libraryFiltersDesc": "تتيح لك فلاتر المكتبة إنشاء طرق عرض مخصصة لمكتباتك",
+    "libraryNoFiltersSaved": "لم يتم حفظ أي فلاتر للمكتبة",
+    "addTo": "إضافة إلى",
+    "deepLinkSwitchUserTitle": "تبديل المستخدم؟",
+    "deepLinkSwitchUserDesc": "هذا العنصر غير متاح للمستخدم {user}. افتحه باستخدام:",
+    "@deepLinkSwitchUserDesc": {
+        "description": "Shown when a link points to an item the current user cannot access, followed by a list of accounts that can",
+        "placeholders": {
+            "user": {
+                "type": "String"
+            }
+        }
+    },
+    "deepLinkSwitchAccountDesc": "هذا الرابط يخص {user}. هل تريد التبديل إلى هذا الحساب؟",
+    "@deepLinkSwitchAccountDesc": {
+        "description": "Shown when a notification link was created for another saved account",
+        "placeholders": {
+            "user": {
+                "type": "String"
+            }
+        }
+    },
+    "deepLinkItemNotFound": "هذا العنصر غير متاح لأي من حساباتك",
+    "settingsServerUrlSetDesc": "غيّر العنوان المستخدم للاتصال بخادم Jellyfin. يجب أن يشير الرابط الجديد إلى الخادم نفسه.",
+    "refreshRateSwitchingTitle": "مطابقة معدل التحديث",
+    "refreshRateSwitchingDesc": "مطابقة معدل تحديث الشاشة مع معدل إطارات الفيديو",
+    "subtitleOffsetBackward": "تأخير الترجمة",
+    "subtitleOffsetForward": "تقديم الترجمة",
+    "subtitleOffset": "إزاحة الترجمة",
+    "lowResourceModeTitle": "وضع الموارد المنخفضة",
+    "lowResourceModeDesc": "يستهلك ذاكرة أقل على الأجهزة ذات الذاكرة العشوائية المحدودة من خلال تقليل حجم التخزين المؤقت والمخازن وتعطيل التأثيرات البصرية الثقيلة. يُفعَّل تلقائياً على الأجهزة التي تحتوي على 3 جيجابايت من الذاكرة العشوائية أو أقل.",
+    "lowResourceModeAuto": "تلقائي",
+    "appLockPattern": "النمط",
+    "enterPin": "أدخل رمز PIN",
+    "confirmPin": "تأكيد رمز PIN",
+    "drawPattern": "ارسم النمط",
+    "confirmPattern": "أعد رسم النمط",
+    "incorrectPatternTryAgain": "النمط غير صحيح. حاول مرة أخرى.",
+    "patternTooShort": "صِل بين 4 نقاط على الأقل",
+    "codeMismatch": "غير متطابق. حاول مرة أخرى.",
+    "unreadableAccountsLogInAgain": "تعذر تحميل بعض الحسابات المحفوظة. سجّل الدخول مرة أخرى لاستعادتها.",
+    "impellerRendererTitle": "عارض Impeller",
+    "impellerRendererDesc": "استخدم عارض Impeller الخاص بـ Flutter. عطّله لاستخدام Skia إذا كانت التدرجات اللونية أو التأثيرات تُعرَض بشكل غير صحيح على معالج الرسومات لديك. يتطلب ذلك إعادة تشغيل التطبيق."
 }

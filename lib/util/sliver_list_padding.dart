@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:fladder/util/adaptive_layout/adaptive_layout.dart';
 
@@ -22,6 +22,7 @@ class DefaultSliverTopBadding extends StatelessWidget {
         ? const SliverToBoxAdapter()
         : SliverPadding(
             padding:
-                EdgeInsets.only(top: MediaQuery.of(context).padding.top + AdaptiveLayout.of(context).topBarHeight));
+                EdgeInsets.only(top: MediaQuery.of(context).padding.top + AdaptiveLayout.of(context).statusBarHeight),
+          );
   }
 }

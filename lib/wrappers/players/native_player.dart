@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:fladder/models/items/media_streams_model.dart';
 import 'package:fladder/models/playback/direct_playback_model.dart';
@@ -27,7 +27,8 @@ class NativePlayer extends BasePlayer implements VideoPlayerListenerCallback {
   }
 
   @override
-  Future<void> init(VideoPlayerSettingsModel settings) async => VideoPlayerListenerCallback.setUp(this);
+  Future<void> init(VideoPlayerSettingsModel settings, {bool lowResourceMode = false}) async =>
+      VideoPlayerListenerCallback.setUp(this);
 
   @override
   Future<void> loop(bool loop) {
@@ -45,12 +46,18 @@ class NativePlayer extends BasePlayer implements VideoPlayerListenerCallback {
   }
 
   @override
-  Future<void> pause() {
-    return player.pause();
+  Future<void> pause() async {
+    await player.pause();
+    lastState = lastState.update(playing: false);
+    _stateController.add(lastState);
   }
 
   @override
-  Future<void> play() => player.play();
+  Future<void> play() async {
+    await player.play();
+    lastState = lastState.update(playing: true);
+    _stateController.add(lastState);
+  }
 
   @override
   Future<void> playOrPause() async {
@@ -102,7 +109,7 @@ class NativePlayer extends BasePlayer implements VideoPlayerListenerCallback {
   Widget? videoWidget(Key key, BoxFit fit) => null;
 
   @override
-  void onPlaybackStateChanged(PlaybackState state) {
+  Future<void> onPlaybackStateChanged(PlaybackState state) async {
     lastState = lastState.update(
       playing: state.playing,
       position: Duration(milliseconds: state.position),
@@ -126,8 +133,20 @@ class NativePlayer extends BasePlayer implements VideoPlayerListenerCallback {
     PlaybackModel model,
     Duration startPosition,
   ) async {
+    final nativeCurrentItem = switch (model) {
+      TvPlaybackModel tvModel => SimpleItemModel(
+          id: tvModel.channel.id,
+          title: tvModel.channel.name,
+          subTitle: tvModel.playingProgram?.name,
+          overview: tvModel.playingProgram?.overview ?? tvModel.channel.overview.summary,
+          logoUrl: tvModel.channel.getPosters?.logo?.path ?? tvModel.channel.images?.logo?.path,
+          primaryPoster: tvModel.playingProgram?.images?.primary?.path ?? tvModel.channel.images?.primary?.path ?? "",
+        ),
+      _ => model.item.toSimpleItem(context),
+    };
+
     final playableData = PlayableData(
-      currentItem: model.item.toSimpleItem(context),
+      currentItem: nativeCurrentItem,
       startPosition: startPosition.inMilliseconds,
       description: model.item.overview.summary,
       defaultAudioTrack: model.mediaStreams?.defaultAudioStreamIndex ?? 1,
@@ -195,6 +214,9 @@ class NativePlayer extends BasePlayer implements VideoPlayerListenerCallback {
         videoInformation: model.item.streamModel?.mediaInfoTag ?? " ",
       ),
       url: model.media?.url ?? "",
+      videoWidth: model.mediaStreams?.videoStreams.firstOrNull?.width,
+      videoHeight: model.mediaStreams?.videoStreams.firstOrNull?.height,
+      videoFrameRate: model.mediaStreams?.videoStreams.firstOrNull?.frameRate,
     );
     await player.sendPlayableModel(playableData);
   }

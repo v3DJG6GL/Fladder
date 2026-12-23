@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:iconsax_plus/iconsax_plus.dart';
 
 import 'package:fladder/util/adaptive_layout/adaptive_layout.dart';
+import 'package:fladder/util/list_extensions.dart';
 
 class SortableItemList<T> extends StatelessWidget {
   final T? selected;
@@ -10,7 +11,7 @@ class SortableItemList<T> extends StatelessWidget {
   final List<T>? included;
   final Function(T item) itemBuilder;
   final Function(List<T> items)? onReorder;
-  final Function(List<T> items) onIncludeChange;
+  final Function(List<T> items)? onIncludeChange;
   final double? maxHeight;
   const SortableItemList({
     this.selected,
@@ -18,7 +19,7 @@ class SortableItemList<T> extends StatelessWidget {
     this.included,
     required this.itemBuilder,
     this.onReorder,
-    required this.onIncludeChange,
+    this.onIncludeChange,
     this.maxHeight,
     super.key,
   });
@@ -26,15 +27,13 @@ class SortableItemList<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bigDragHandles = AdaptiveLayout.inputDeviceOf(context) == InputDevice.pointer;
+    final isDpad = AdaptiveLayout.inputDeviceOf(context) == InputDevice.dPad;
     final list = ReorderableListView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: items.length,
-      onReorder: (oldIndex, newIndex) {
-        final updatedList = List<T>.from(items);
-        final item = updatedList.removeAt(oldIndex);
-        updatedList.insert(newIndex > oldIndex ? newIndex - 1 : newIndex, item);
-        onReorder?.call(updatedList);
+      onReorderItem: (oldIndex, newIndex) {
+        onReorder?.call(items.reordered(oldIndex, newIndex));
       },
       buildDefaultDragHandles: false,
       itemBuilder: (context, index) {
@@ -60,7 +59,7 @@ class SortableItemList<T> extends StatelessWidget {
                         } else {
                           updatedIncluded.remove(item);
                         }
-                        onIncludeChange(updatedIncluded);
+                        onIncludeChange?.call(updatedIncluded);
                       },
                     ),
                   Expanded(child: itemBuilder(item)),
@@ -92,13 +91,13 @@ class SortableItemList<T> extends StatelessWidget {
                                 }
                               : null,
                         ),
-                        ReorderableDragStartListener(
-                          index: index,
-                          enabled: !bigDragHandles,
-                          child: const Icon(
-                            IconsaxPlusLinear.menu,
+                        if (!isDpad)
+                          ReorderableDragStartListener(
+                            index: index,
+                            enabled: !bigDragHandles,
+                            child: const Icon(IconsaxPlusBold.settings),
                           ),
-                        ),
+                        const SizedBox(width: 16),
                       ],
                     ),
                 ],

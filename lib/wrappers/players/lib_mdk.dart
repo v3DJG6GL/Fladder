@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:fvp/fvp.dart' as fvp;
 import 'package:fvp/mdk.dart';
@@ -22,6 +22,7 @@ class LibMDK extends BasePlayer {
   late final player = Player();
 
   bool externalSubEnabled = false;
+  bool _lowResourceMode = false;
 
   final StreamController<PlayerState> _stateController = StreamController.broadcast();
 
@@ -29,8 +30,9 @@ class LibMDK extends BasePlayer {
   Stream<PlayerState> get stateStream => _stateController.stream;
 
   @override
-  Future<void> init(VideoPlayerSettingsModel settings) async {
+  Future<void> init(VideoPlayerSettingsModel settings, {bool lowResourceMode = false}) async {
     dispose();
+    _lowResourceMode = lowResourceMode;
 
     final advancedOptions = {
       'ffmpeg.enable.all': '1',
@@ -89,8 +91,8 @@ class LibMDK extends BasePlayer {
       await _controller?.play();
     }
     _controller?.setBufferRange(
-      min: const Duration(seconds: 15).inMilliseconds,
-      max: const Duration(seconds: 30).inMilliseconds,
+      min: Duration(seconds: _lowResourceMode ? 5 : 15).inMilliseconds,
+      max: Duration(seconds: _lowResourceMode ? 15 : 30).inMilliseconds,
     );
     return setState(lastState.update(
       buffering: true,
@@ -134,11 +136,26 @@ class LibMDK extends BasePlayer {
       );
 
   @override
-  Future<void> pause() async => _controller?.pause();
+  Future<void> pause() async {
+    await _controller?.pause();
+    updateState();
+  }
+
   @override
-  Future<void> play() async => _controller?.play();
+  Future<void> play() async {
+    await _controller?.play();
+    updateState();
+  }
+
   @override
-  Future<void> playOrPause() async => lastState.playing ? _controller?.pause() : _controller?.play();
+  Future<void> playOrPause() async {
+    final isPlaying = _controller?.value.isPlaying ?? lastState.playing;
+    if (isPlaying) {
+      await pause();
+    } else {
+      await play();
+    }
+  }
 
   @override
   Future<void> seek(Duration position) async => _controller?.seekTo(position);

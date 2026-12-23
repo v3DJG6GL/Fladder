@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,6 +6,17 @@ import 'package:fladder/models/item_base_model.dart';
 import 'package:fladder/theme.dart';
 import 'package:fladder/util/adaptive_layout/adaptive_layout.dart';
 import 'package:fladder/util/fladder_image.dart';
+import 'package:fladder/widgets/shared/item_actions.dart';
+
+Future<void> showItemContextMenu(
+    BuildContext context, WidgetRef ref, Offset globalPos, List<ItemAction> actions) async {
+  final position = RelativeRect.fromLTRB(globalPos.dx, globalPos.dy, globalPos.dx, globalPos.dy);
+  await showMenu(
+    context: context,
+    position: position,
+    items: actions.popupMenuItems(useIcons: true),
+  );
+}
 
 Future<void> showBottomSheetPill({
   ItemBaseModel? item,

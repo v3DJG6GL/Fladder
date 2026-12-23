@@ -3,7 +3,7 @@ import 'dart:developer';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -11,6 +11,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:fladder/models/settings/arguments_model.dart';
 import 'package:fladder/models/settings/key_combinations.dart';
 import 'package:fladder/models/syncing/transcode_download_model.dart';
+import 'package:fladder/models/syncing/transcode_music_download_model.dart';
 import 'package:fladder/providers/sync_provider.dart';
 import 'package:fladder/src/directory_bookmark.g.dart';
 import 'package:fladder/util/custom_color_themes.dart';
@@ -21,6 +22,7 @@ part 'client_settings_model.g.dart';
 
 enum GlobalHotKeys {
   search,
+  closeWindow,
   exit,
   toggleSideBar;
 
@@ -29,10 +31,29 @@ enum GlobalHotKeys {
   String label(BuildContext context) {
     return switch (this) {
       GlobalHotKeys.search => context.localized.search,
+      GlobalHotKeys.closeWindow => context.localized.closeWindow,
       GlobalHotKeys.exit => context.localized.exitFladderTitle,
       GlobalHotKeys.toggleSideBar => context.localized.toggleSidebar,
     };
   }
+}
+
+enum LowResourceMode {
+  auto,
+  on,
+  off;
+
+  bool isActive(bool lowResourceDevice) => switch (this) {
+        LowResourceMode.auto => lowResourceDevice,
+        LowResourceMode.on => true,
+        LowResourceMode.off => false,
+      };
+
+  String label(BuildContext context) => switch (this) {
+        LowResourceMode.auto => context.localized.lowResourceModeAuto,
+        LowResourceMode.on => context.localized.enabled,
+        LowResourceMode.off => context.localized.disabled,
+      };
 }
 
 enum BackgroundType {
@@ -61,9 +82,10 @@ enum BackgroundType {
 abstract class ClientSettingsModel with _$ClientSettingsModel {
   const ClientSettingsModel._();
 
-  factory ClientSettingsModel.internal({
+  factory ClientSettingsModel({
     String? syncPath,
     required TranscodeDownloadModel transcodeDownloadModel,
+    @Default(TranscodeMusicDownloadModel()) TranscodeMusicDownloadModel transcodeMusicDownloadModel,
     @Default(Vector2(x: 0, y: 0)) Vector2 position,
     @Default(Vector2(x: 1280, y: 720)) Vector2 size,
     @Default(Duration(seconds: 30)) Duration? timeOut,
@@ -72,6 +94,7 @@ abstract class ClientSettingsModel with _$ClientSettingsModel {
     @Default(ThemeMode.system) ThemeMode themeMode,
     ColorThemes? themeColor,
     @Default(true) bool deriveColorsFromItem,
+    @Default(true) bool dynamicPosterColors,
     @Default(false) bool amoledBlack,
     @Default(true) bool blurPlaceHolders,
     @Default(false) bool blurUpcomingEpisodes,
@@ -92,19 +115,23 @@ abstract class ClientSettingsModel with _$ClientSettingsModel {
     @Default(false) bool useSystemIME,
     @Default(false) bool useTVExpandedLayout,
     @Default(false) bool hidePasswordLogin,
+    @Default(false) bool forceLeanBackMode,
+    @Default(LowResourceMode.auto) LowResourceMode lowResourceMode,
     String? lastViewedUpdate,
     int? libraryPageSize,
     @Default({}) Map<GlobalHotKeys, KeyCombination> shortcuts,
   }) = _ClientSettingsModel;
 
   static ClientSettingsModel defaultModel() {
-    return ClientSettingsModel.internal(
+    final lightweightDefaults = leanBackMode || lowResourceDevice;
+    return ClientSettingsModel(
       transcodeDownloadModel: TranscodeDownloadModel.fromDefaults(),
-      blurPlaceHolders: leanBackMode ? false : true,
-      backgroundImage: leanBackMode ? BackgroundType.disabled : BackgroundType.blurred,
+      blurPlaceHolders: !lightweightDefaults,
+      backgroundImage: lightweightDefaults ? BackgroundType.disabled : BackgroundType.blurred,
       themeMode: leanBackMode ? ThemeMode.dark : ThemeMode.system,
-      enableBlurEffects: leanBackMode ? false : true,
+      enableBlurEffects: !lightweightDefaults,
       useTVExpandedLayout: false,
+      dynamicPosterColors: !lightweightDefaults,
     );
   }
 
@@ -240,6 +267,8 @@ Map<GlobalHotKeys, KeyCombination> get _defaultGlobalHotKeys => switch (defaultT
               GlobalHotKeys.toggleSideBar => KeyCombination(key: LogicalKeyboardKey.keyQ),
               GlobalHotKeys.search =>
                 KeyCombination(key: LogicalKeyboardKey.keyK, modifier: LogicalKeyboardKey.superKey),
+              GlobalHotKeys.closeWindow =>
+                KeyCombination(key: LogicalKeyboardKey.keyW, modifier: LogicalKeyboardKey.superKey),
               GlobalHotKeys.exit => KeyCombination(key: LogicalKeyboardKey.keyQ, modifier: LogicalKeyboardKey.superKey),
             },
         },
@@ -249,6 +278,8 @@ Map<GlobalHotKeys, KeyCombination> get _defaultGlobalHotKeys => switch (defaultT
               GlobalHotKeys.toggleSideBar => KeyCombination(key: LogicalKeyboardKey.keyQ),
               GlobalHotKeys.search =>
                 KeyCombination(key: LogicalKeyboardKey.keyK, modifier: LogicalKeyboardKey.controlLeft),
+              GlobalHotKeys.closeWindow =>
+                KeyCombination(key: LogicalKeyboardKey.keyW, modifier: LogicalKeyboardKey.controlLeft),
               GlobalHotKeys.exit =>
                 KeyCombination(key: LogicalKeyboardKey.keyQ, modifier: LogicalKeyboardKey.controlLeft),
             },

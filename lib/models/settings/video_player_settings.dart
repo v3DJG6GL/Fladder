@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -18,6 +18,8 @@ enum VideoHotKeys {
   playPause,
   seekForward,
   seekBack,
+  seekForwardInstant,
+  seekBackInstant,
   stepForward,
   stepBack,
   mute,
@@ -33,6 +35,9 @@ enum VideoHotKeys {
   skipMediaSegment,
   takeScreenshot,
   takeScreenshotClean,
+  toggleSubtitles,
+  subtitleOffsetBackward,
+  subtitleOffsetForward,
   exit;
 
   const VideoHotKeys();
@@ -42,6 +47,8 @@ enum VideoHotKeys {
       VideoHotKeys.playPause => context.localized.playPause,
       VideoHotKeys.seekForward => context.localized.seekForward,
       VideoHotKeys.seekBack => context.localized.seekBack,
+      VideoHotKeys.seekForwardInstant => context.localized.seekForwardInstant,
+      VideoHotKeys.seekBackInstant => context.localized.seekBackInstant,
       VideoHotKeys.stepForward => context.localized.stepForward,
       VideoHotKeys.stepBack => context.localized.stepBack,
       VideoHotKeys.mute => context.localized.mute,
@@ -57,6 +64,9 @@ enum VideoHotKeys {
       VideoHotKeys.skipMediaSegment => context.localized.skipMediaSegment,
       VideoHotKeys.takeScreenshot => context.localized.takeScreenshot,
       VideoHotKeys.takeScreenshotClean => context.localized.takeScreenshotClean,
+      VideoHotKeys.toggleSubtitles => context.localized.toggleSubtitles,
+      VideoHotKeys.subtitleOffsetBackward => context.localized.subtitleOffsetBackward,
+      VideoHotKeys.subtitleOffsetForward => context.localized.subtitleOffsetForward,
       VideoHotKeys.exit => context.localized.exit,
     };
   }
@@ -65,6 +75,14 @@ enum VideoHotKeys {
 @Freezed(copyWith: true)
 abstract class VideoPlayerSettingsModel with _$VideoPlayerSettingsModel {
   const VideoPlayerSettingsModel._();
+
+  static bool get crossfadeSupportedOnCurrentPlatform {
+    if (kIsWeb) return true;
+    return switch (defaultTargetPlatform) {
+      TargetPlatform.android || TargetPlatform.iOS => false,
+      _ => true,
+    };
+  }
 
   factory VideoPlayerSettingsModel({
     double? screenBrightness,
@@ -90,9 +108,22 @@ abstract class VideoPlayerSettingsModel with _$VideoPlayerSettingsModel {
     @Default(false) bool enableAdvancedVideoOptions,
     @Default(true) bool enableEdgeGestures,
     @Default(false) bool reverseEdgeGestures,
+    @Default(true) bool enablePictureInPicture,
+    @Default(true) bool enableReplayGain,
+    @Default(ReplayGainVolumeLevel.quiet) ReplayGainVolumeLevel replayGainVolumeLevel,
+    @Default(true) bool enablePlayPauseFade,
+    @Default(true) bool enableCrossfade,
+    @Default(400) int crossfadeDurationMs,
+    @Default(false) bool refreshRateSwitching,
+    @Default(false) bool ambientBlur,
   }) = _VideoPlayerSettingsModel;
 
-  double get volume => internalVolume;
+  double get volume {
+    if ({TargetPlatform.android, TargetPlatform.iOS}.contains(defaultTargetPlatform)) {
+      return 100;
+    }
+    return internalVolume;
+  }
 
   factory VideoPlayerSettingsModel.fromJson(Map<String, dynamic> json) => _$VideoPlayerSettingsModelFromJson(json);
 
@@ -103,6 +134,8 @@ abstract class VideoPlayerSettingsModel with _$VideoPlayerSettingsModel {
       _defaultVideoHotKeys.map((key, value) => MapEntry(key, hotKeys[key] ?? value));
 
   Map<VideoHotKeys, KeyCombination> get defaultShortCuts => _defaultVideoHotKeys;
+
+  bool get canUseCrossfade => crossfadeSupportedOnCurrentPlatform;
 
   bool playerSame(VideoPlayerSettingsModel other) {
     return other.hardwareAccel == hardwareAccel &&
@@ -174,6 +207,35 @@ enum PlayerOptions {
       };
 }
 
+double clampReplayGainDb(double gainDb) {
+  return gainDb.clamp(-60.0, 0.0).toDouble();
+}
+
+enum ReplayGainVolumeLevel {
+  // Keep enum ids stable for persisted settings; labels are user-facing.
+  quiet,
+  normal,
+  loud;
+
+  const ReplayGainVolumeLevel();
+
+  String label(BuildContext context) => switch (this) {
+        ReplayGainVolumeLevel.quiet => context.localized.quiet,
+        ReplayGainVolumeLevel.normal => context.localized.normal,
+        ReplayGainVolumeLevel.loud => context.localized.loud,
+      };
+
+  double get replayGainOffsetDb => switch (this) {
+        ReplayGainVolumeLevel.quiet => 0.0,
+        ReplayGainVolumeLevel.normal => 6.0,
+        ReplayGainVolumeLevel.loud => 8.0,
+      };
+
+  double adjustedReplayGainDb(double? trackGainDb) {
+    return clampReplayGainDb((trackGainDb ?? 0) + replayGainOffsetDb);
+  }
+}
+
 enum Screensaver {
   disabled,
   dvd,
@@ -227,6 +289,18 @@ Map<VideoHotKeys, KeyCombination> get _defaultVideoHotKeys => {
               key: LogicalKeyboardKey.arrowLeft,
               altKey: LogicalKeyboardKey.keyJ,
             ),
+          VideoHotKeys.seekForwardInstant => KeyCombination(
+              key: LogicalKeyboardKey.arrowRight,
+              modifier: LogicalKeyboardKey.shiftLeft,
+              altKey: LogicalKeyboardKey.keyL,
+              altModifier: LogicalKeyboardKey.shiftLeft,
+            ),
+          VideoHotKeys.seekBackInstant => KeyCombination(
+              key: LogicalKeyboardKey.arrowLeft,
+              modifier: LogicalKeyboardKey.shiftLeft,
+              altKey: LogicalKeyboardKey.keyJ,
+              altModifier: LogicalKeyboardKey.shiftLeft,
+            ),
           VideoHotKeys.stepForward => KeyCombination(key: LogicalKeyboardKey.period),
           VideoHotKeys.stepBack => KeyCombination(key: LogicalKeyboardKey.comma),
           VideoHotKeys.mute => KeyCombination(key: LogicalKeyboardKey.keyM),
@@ -247,6 +321,11 @@ Map<VideoHotKeys, KeyCombination> get _defaultVideoHotKeys => {
           VideoHotKeys.takeScreenshot => KeyCombination(key: LogicalKeyboardKey.keyG),
           VideoHotKeys.takeScreenshotClean =>
             KeyCombination(key: LogicalKeyboardKey.keyG, modifier: LogicalKeyboardKey.controlLeft),
+          VideoHotKeys.toggleSubtitles => KeyCombination(key: LogicalKeyboardKey.keyT),
+          VideoHotKeys.subtitleOffsetBackward =>
+            KeyCombination(key: LogicalKeyboardKey.arrowLeft, modifier: LogicalKeyboardKey.controlLeft),
+          VideoHotKeys.subtitleOffsetForward =>
+            KeyCombination(key: LogicalKeyboardKey.arrowRight, modifier: LogicalKeyboardKey.controlLeft),
           VideoHotKeys.exit => KeyCombination(key: LogicalKeyboardKey.escape),
         },
     };

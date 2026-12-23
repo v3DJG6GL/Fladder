@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -108,7 +108,7 @@ class SubtitleSettingsModel {
   factory SubtitleSettingsModel.fromMap(Map<String, dynamic> map) {
     return const SubtitleSettingsModel().copyWith(
       fontSize: map['fontSize'] as double?,
-      fontWeight: FontWeight.values.firstWhereOrNull((element) => element.index == map['fontWeight'] as int?),
+      fontWeight: FontWeight.values.firstWhereOrNull((element) => element.value == map['fontWeight'] as int?),
       verticalOffset: map['verticalOffset'] as double?,
       color: colorFromJson(map['color']),
       outlineColor: colorFromJson(map['outlineColor']),

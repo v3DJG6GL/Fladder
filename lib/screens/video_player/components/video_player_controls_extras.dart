@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -52,9 +52,14 @@ class OpenQueueButton extends ConsumerWidget {
                 context,
                 items: state?.queue ?? [],
                 currentItem: state?.item,
-                playSelected: (itemStreamModel) {
-                  throw UnimplementedError();
+                onSectionReorder: (section, oldIndex, newIndex) {
+                  return ref.read(videoPlayerProvider.notifier).reorderAudioQueueSection(
+                        section,
+                        oldIndex,
+                        newIndex,
+                      );
                 },
+                playSelected: ref.read(videoPlayerProvider.notifier).playAudioQueueItem,
               );
             }
           : null,
