@@ -673,7 +673,6 @@ jobs:
     needs:
       - fetch-info
       - build-web
-      - create_release
     runs-on: ubuntu-latest
     if: always() && !failure() && !cancelled() && (needs.fetch-info.outputs.build_type == 'release' || needs.fetch-info.outputs.build_type == 'development')
     steps:
